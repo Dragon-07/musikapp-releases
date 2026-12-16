@@ -412,6 +412,53 @@ a {
   border: 1px solid rgba(245, 158, 11, 0.32);
 }
 
+.compat-fallback-bar {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.compat-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.compat-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.compat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: var(--text);
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(139, 92, 246, 0.38);
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.compat-chip-univ {
+  background: rgba(34, 211, 238, 0.14);
+  border-color: rgba(34, 211, 238, 0.38);
+  color: #cffafe;
+}
+
+.compat-chip:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.12);
+}
+
 /* Desplegable de arquitecturas */
 .variants-drawer {
   margin-top: 14px;

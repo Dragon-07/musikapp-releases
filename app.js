@@ -65,43 +65,84 @@ function formatDateEs(isoDate) {
   return `${day} de ${months[mIdx] || parts[1]} de ${parts[0]}`;
 }
 
-function detectDeviceProfile() {
+let detectedProfileCache = null;
+
+async function detectDeviceProfileAsync() {
+  if (detectedProfileCache) return detectedProfileCache;
+
   const ua = (navigator.userAgent || "").toLowerCase();
   const isIOS = /iphone|ipad|ipod/.test(ua);
   const isAndroid = /android/.test(ua);
   const isWindowsOrMac = /windows|macintosh|linux x86_64/.test(ua) && !isAndroid;
 
   if (isIOS) {
-    return {
-      key: "arm64",
+    detectedProfileCache = {
+      key: "universal",
       badge: "Solo para Android",
       meta: "Detectamos iPhone / iPad · comparte este enlace a un Android",
       isIOS: true
     };
+    return detectedProfileCache;
   }
+
   if (isAndroid) {
-    const looks32Bit = /armv7|armeabi|android [5678]\./.test(ua) && !/arm64|aarch64/.test(ua);
-    return {
-      key: looks32Bit ? "arm32" : "arm64",
-      badge: "Detectado: Android",
-      meta: looks32Bit ? "Paquete optimizado 32 bits" : "Paquete optimizado 64 bits (el más liviano)",
+    // Consultar Client Hints reales (Chrome Android congela navigator.userAgent y oculta 32 vs 64 bits!)
+    let bitness = "";
+    try {
+      if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
+        const hints = await navigator.userAgentData.getHighEntropyValues(["bitness", "architecture"]);
+        bitness = String(hints.bitness || "").trim();
+      }
+    } catch (_) {}
+
+    if (bitness === "32" || (/armv7|armeabi/.test(ua) && !/arm64|aarch64/.test(ua))) {
+      detectedProfileCache = {
+        key: "arm32",
+        badge: "Detectado: Android 32 bits",
+        meta: "Paquete exacto 32 bits para tu celular (liviano)",
+        isIOS: false
+      };
+      return detectedProfileCache;
+    }
+
+    if (bitness === "64" || /arm64|aarch64/.test(ua)) {
+      detectedProfileCache = {
+        key: "arm64",
+        badge: "Detectado: Android 64 bits",
+        meta: "Paquete exacto 64 bits para tu celular (el más liviano)",
+        isIOS: false
+      };
+      return detectedProfileCache;
+    }
+
+    // Si el navegador ocultó si es 32 o 64 bits (ej. navegador de WhatsApp, Samsung Internet, Firefox):
+    // ofrecer el Instalador Universal garantiza 100% compatibilidad sin error "No se instaló la app".
+    detectedProfileCache = {
+      key: "universal",
+      badge: "Instalador Universal Android",
+      meta: "Compatible con TODOS los celulares Android (32 y 64 bits)",
       isIOS: false
     };
+    return detectedProfileCache;
   }
+
   if (isWindowsOrMac) {
-    return {
-      key: "arm64",
-      badge: "Para tu celular Android",
-      meta: "Descárgalo aquí o abre esta página directo en tu celular",
+    detectedProfileCache = {
+      key: "universal",
+      badge: "Instalador Universal Android",
+      meta: "Sirve en cualquier celular Android (32 y 64 bits) o abre en tu celular",
       isIOS: false
     };
+    return detectedProfileCache;
   }
-  return {
+
+  detectedProfileCache = {
     key: "universal",
-    badge: "Instalador Android",
+    badge: "Instalador Universal Android",
     meta: "Compatible con cualquier Android 8.0+",
     isIOS: false
   };
+  return detectedProfileCache;
 }
 
 function showToast(msg) {
@@ -113,12 +154,12 @@ function showToast(msg) {
   window.__toastTimer = setTimeout(() => el.classList.remove("visible"), 2800);
 }
 
-function renderManifest(manifest) {
+async function renderManifest(manifest) {
   currentManifest = manifest;
-  const ver = manifest.versionName || "2.4.0";
-  const profile = detectDeviceProfile();
+  const ver = manifest.versionName || "2.5.0";
+  const profile = await detectDeviceProfileAsync();
   const apks = manifest.apks || FALLBACK_MANIFEST.apks;
-  const primary = apks[profile.key] || apks.arm64 || apks.universal;
+  const primary = apks[profile.key] || apks.universal || apks.arm64;
   activePrimarySha256 = (primary && primary.sha256) || "";
 
   document.getElementById("nav-version").textContent = `v${ver}`;
@@ -138,7 +179,19 @@ function renderManifest(manifest) {
   document.getElementById("primary-btn-label").textContent = `Descargar Musikapp v${ver}`;
   const sizeStr = formatMb(primary && primary.sizeBytes);
   document.getElementById("primary-btn-sub").textContent =
-    `${(primary && primary.label) || "Celulares Android (64 bits)"}${sizeStr ? ` · ${sizeStr}` : ""}`;
+    `${(primary && primary.label) || "Instalador Universal Android"}${sizeStr ? ` · ${sizeStr}` : ""}`;
+
+  // Enlaces rápidos de respaldo (32 bits y Universal) siempre visibles a 1 toque
+  const quickArm32 = document.getElementById("quick-arm32-link");
+  const quickUniv = document.getElementById("quick-universal-link");
+  if (quickArm32 && apks.arm32) {
+    quickArm32.href = apks.arm32.url;
+    quickArm32.textContent = `📲 Celular 32 bits (${formatMb(apks.arm32.sizeBytes) || "65.5 MB"})`;
+  }
+  if (quickUniv && apks.universal) {
+    quickUniv.href = apks.universal.url;
+    quickUniv.textContent = `📦 Universal · sirve en todos (${formatMb(apks.universal.sizeBytes) || "210 MB"})`;
+  }
 
   // Lista de todas las variantes
   const variantsList = document.getElementById("variants-list");
