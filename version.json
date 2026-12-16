@@ -7,12 +7,12 @@
     "websiteUrl":  "https://musikapp-releases.vercel.app",
     "releaseUrl":  "https://github.com/Dragon-07/musikapp-releases/releases/tag/v2.5.2",
     "changelog":  [
-                      "ActualizaciÃ³n del sistema con mejoras generales de estabilidad y rendimiento."
+                      "Actualización del sistema con mejoras generales de estabilidad y rendimiento."
                   ],
     "apks":  {
                  "arm64":  {
                                "label":  "Celulares Android modernos (64 bits)",
-                               "hint":  "Recomendado Â· POCO, Xiaomi, Samsung, Motorola, Pixel",
+                               "hint":  "Recomendado · POCO, Xiaomi, Samsung, Motorola, Pixel",
                                "fileName":  "Musikapp-v2.5.2-arm64.apk",
                                "url":  "https://github.com/Dragon-07/musikapp-releases/releases/download/v2.5.2/Musikapp-v2.5.2-arm64.apk",
                                "sizeBytes":  75322311,
@@ -20,7 +20,7 @@
                            },
                  "arm32":  {
                                "label":  "Celulares Android antiguos (32 bits)",
-                               "hint":  "Equipos Android 8+ de 32 bits o gama bÃ¡sica",
+                               "hint":  "Equipos Android 8+ de 32 bits o gama básica",
                                "fileName":  "Musikapp-v2.5.2-arm32.apk",
                                "url":  "https://github.com/Dragon-07/musikapp-releases/releases/download/v2.5.2/Musikapp-v2.5.2-arm32.apk",
                                "sizeBytes":  68668592,
