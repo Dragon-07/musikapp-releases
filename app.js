@@ -3,8 +3,8 @@ const VERSION_JSON_URL = "./version.json";
 const GITHUB_API_LATEST = `https://api.github.com/repos/${REPO}/releases/latest`;
 
 const FALLBACK_MANIFEST = {
-  versionCode: 20,
-  versionName: "2.5.2",
+  versionCode: 21,
+  versionName: "2.5.3",
   releaseDate: "2026-12-16",
   changelog: [
     "Actualización del sistema con mejoras generales de estabilidad y rendimiento."
@@ -13,28 +13,28 @@ const FALLBACK_MANIFEST = {
     arm64: {
       label: "Celulares Android modernos (64 bits)",
       hint: "Recomendado · POCO, Xiaomi, Samsung, Motorola, Pixel",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.2-arm64.apk`,
+      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.3-arm64.apk`,
       sizeBytes: 75303000,
       sha256: ""
     },
     arm32: {
       label: "Celulares Android antiguos (32 bits)",
       hint: "Equipos Android 8+ de gama básica o antiguos",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.2-arm32.apk`,
+      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.3-arm32.apk`,
       sizeBytes: 68649000,
       sha256: ""
     },
     universal: {
       label: "Instalador Universal (cualquier Android)",
       hint: "Incluye 64 bits + 32 bits + PC en un solo APK",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.2-universal.apk`,
+      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.3-universal.apk`,
       sizeBytes: 220697000,
       sha256: ""
     },
     x86_64: {
       label: "Emulador de PC (MEmu, BlueStacks, LDPlayer)",
       hint: "Arquitectura x86_64 para Windows / tablets Intel",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.2-x86_64.apk`,
+      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.3-x86_64.apk`,
       sizeBytes: 78295000,
       sha256: ""
     }
