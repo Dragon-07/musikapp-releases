@@ -43,7 +43,7 @@
       </a>
 
       <nav class="nav-links" aria-label="Navegación principal">
-        <a href="#funciones">Funciones</a>
+        <a href="#funciones">Guía visual</a>
         <a href="#instalar">Cómo instalar</a>
         <a href="#novedades">Actualización</a>
       </nav>
@@ -247,50 +247,223 @@
       </div>
     </section>
 
-    <!-- BENTO GRID DE FUNCIONES -->
+    <!-- GUÍA VISUAL INTERACTIVA DE FUNCIONES -->
     <section class="features-section" id="funciones">
       <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">DISEÑADA PARA ESCUCHAR SIN COMPLICACIONES</span>
-          <h2>Todo lo que necesitas en una sola app</h2>
-          <p>Pensada para usar a diario en casa, en la moto, con parlantes Wi-Fi o sin conexión a internet.</p>
+        <div class="section-head section-head-wide">
+          <span class="section-kicker">GUÍA VISUAL INTERACTIVA · CAPTURAS REALES</span>
+          <h2>Qué hace cada función y dónde encontrarla</h2>
+          <p>Explora las pantallas reales de Musikapp. Toca cualquier captura para ampliarla y ver exactamente por dónde activar cada herramienta.</p>
         </div>
 
-        <div class="bento-grid">
-          <article class="bento-card bento-wide">
-            <div class="bento-icon coral">🎧</div>
-            <h3>Solo Audio o Video HD al instante</h3>
-            <p>Ahorra datos y batería escuchando en segundo plano con la pantalla apagada. Cuando quieras ver el videoclip o video con letra, cambia a <strong>Video</strong> en 1 toque sin apagar la pantalla.</p>
+        <!-- Filtros rápidos por categoría -->
+        <div class="guide-filters" role="tablist" aria-label="Filtrar funciones de Musikapp">
+          <button type="button" class="guide-filter-btn active" data-filter="all" role="tab" aria-selected="true">Todas (10)</button>
+          <button type="button" class="guide-filter-btn" data-filter="playback" role="tab" aria-selected="false">Reproducción y Video</button>
+          <button type="button" class="guide-filter-btn" data-filter="offline" role="tab" aria-selected="false">Descargas y Carpetas</button>
+          <button type="button" class="guide-filter-btn" data-filter="discover" role="tab" aria-selected="false">Voz, Géneros y Cola</button>
+          <button type="button" class="guide-filter-btn" data-filter="controls" role="tab" aria-selected="false">Controles y Ajustes</button>
+        </div>
+
+        <div class="guide-grid" id="guide-grid">
+          <!-- 01: Solo Audio o Video HD -->
+          <article class="guide-card" data-category="playback">
+            <button type="button" class="guide-shot-btn" data-guide-index="0" aria-label="Ampliar captura: Solo Audio, Video HD 720p y gesto para minimizar">
+              <img src="./assets/guide/01-video.webp" width="1280" height="720" loading="lazy" alt="Pantalla real del reproductor de Musikapp en modo Video 720p con selector Solo Audio y Video" />
+              <span class="guide-num-pill">01</span>
+              <span class="guide-zoom-pill">🔍 Ampliar captura</span>
+            </button>
+            <div class="guide-body">
+              <div class="guide-title-row">
+                <div class="bento-icon coral">🎬</div>
+                <h3>Solo Audio, Video HD y minimizar deslizando</h3>
+              </div>
+              <p class="guide-desc">Escucha en segundo plano con la pantalla apagada para ahorrar batería y datos, o cambia a <strong>Video HD 720p</strong> en 1 toque sin que la pantalla se bloquee. Si prefieres otra versión, busca un video alternativo al instante y minimiza deslizando hacia abajo con una mano.</p>
+              <div class="guide-where">
+                <span class="guide-where-label">📍 Dónde encontrarlo</span>
+                <p class="guide-where-path"><strong>Reproductor</strong> › arriba toca <strong>Solo Audio / Video</strong> · Debajo del video toca <strong>Otro video / letra</strong> · Desliza la pantalla hacia abajo para minimizar.</p>
+              </div>
+            </div>
           </article>
 
-          <article class="bento-card">
-            <div class="bento-icon violet">⚡</div>
-            <h3>Descargas ultrarrápidas M4A / MP3</h3>
-            <p>Baja canciones sueltas o playlists completas en pocos segundos, con carátula y metadatos listos para usar en cualquier equipo o carro, mientras sigues escuchando sin pausas.</p>
+          <!-- 02: Descargas M4A / MP3 -->
+          <article class="guide-card" data-category="offline">
+            <button type="button" class="guide-shot-btn" data-guide-index="1" aria-label="Ampliar captura: Descargas ultrarrápidas M4A y MP3 con selector de destino">
+              <img src="./assets/guide/02-descargas.webp" width="1280" height="720" loading="lazy" alt="Selector real de descarga de Musikapp para guardar en carpeta general o crear una playlist" />
+              <span class="guide-num-pill">02</span>
+              <span class="guide-zoom-pill">🔍 Ampliar captura</span>
+            </button>
+            <div class="guide-body">
+              <div class="guide-title-row">
+                <div class="bento-icon violet">⚡</div>
+                <h3>Descargas ultrarrápidas M4A / MP3 con carátula</h3>
+              </div>
+              <p class="guide-desc">Baja canciones sueltas o playlists completas en segundos mientras sigues escuchando sin pausas. Elige si guardarlas en tu carpeta general (<code>Music/Musikapp</code>) o dentro de una playlist, listas con carátula para escuchar sin internet, en tu carro o en otro equipo.</p>
+              <div class="guide-where">
+                <span class="guide-where-label">📍 Dónde encontrarlo</span>
+                <p class="guide-where-path"><strong>Reproductor</strong> › barra inferior toca <strong>Descargar</strong> (o dentro de una playlist toca <strong>Descargar todo</strong>). Elige M4A o MP3 en <strong>Ajustes → Formato de descarga</strong>.</p>
+              </div>
+            </div>
           </article>
 
-          <article class="bento-card">
-            <div class="bento-icon emerald">🔊</div>
-            <h3>Google Home y parlantes Wi-Fi</h3>
-            <p>Envía tu música directo a Google Home, Nest o Chromecast con audio 100 % exclusivo en el parlante, control desde el widget y avance automático de toda tu cola.</p>
+          <!-- 03: Google Home y parlantes Wi-Fi -->
+          <article class="guide-card" data-category="playback">
+            <button type="button" class="guide-shot-btn" data-guide-index="2" aria-label="Ampliar captura: Emitir a Google Home, parlantes Wi-Fi, TV y Bluetooth">
+              <img src="./assets/guide/03-google-home.webp" width="1280" height="720" loading="lazy" alt="Panel real Emitir a un dispositivo de Musikapp para Google Home, parlantes Wi-Fi, TV y Bluetooth" />
+              <span class="guide-num-pill">03</span>
+              <span class="guide-zoom-pill">🔍 Ampliar captura</span>
+            </button>
+            <div class="guide-body">
+              <div class="guide-title-row">
+                <div class="bento-icon emerald">🔊</div>
+                <h3>Emitir a Google Home, TV y Bluetooth</h3>
+              </div>
+              <p class="guide-desc">Envía tu música directo a Google Home, Nest, Chromecast o parlantes Bluetooth con sonido <strong>100 % exclusivo en el parlante</strong>, control desde el widget y avance automático de toda tu cola aunque cierres la pantalla.</p>
+              <div class="guide-where">
+                <span class="guide-where-label">📍 Dónde encontrarlo</span>
+                <p class="guide-where-path"><strong>Reproductor</strong> › barra inferior toca <strong>Emitir</strong> › selecciona tu Google Home en <strong>Dispositivos Wi-Fi</strong> o toca <strong>Selector rápido de salida</strong>.</p>
+              </div>
+            </div>
           </article>
 
-          <article class="bento-card">
-            <div class="bento-icon cyan">🎤</div>
-            <h3>Pide con tu voz y colas de hasta 70 temas</h3>
-            <p>Toca el micrófono, di un artista, género o canción y Musikapp arma una cola larga priorizando los mayores éxitos y verificando los enlaces para que suenen sin saltarse.</p>
+          <!-- 04: Búsqueda por voz y colas largas -->
+          <article class="guide-card" data-category="discover">
+            <button type="button" class="guide-shot-btn" data-guide-index="3" aria-label="Ampliar captura: Pide con tu voz y colas de hasta 70 canciones">
+              <img src="./assets/guide/04-voz-inicio.webp" width="1280" height="720" loading="lazy" alt="Pantalla principal de Musikapp mostrando el botón destacado de Voz, el buscador y Explorar hoy" />
+              <span class="guide-num-pill">04</span>
+              <span class="guide-zoom-pill">🔍 Ampliar captura</span>
+            </button>
+            <div class="guide-body">
+              <div class="guide-title-row">
+                <div class="bento-icon cyan">🎤</div>
+                <h3>Pide con tu voz y colas de hasta 70 temas</h3>
+              </div>
+              <p class="guide-desc">Toca el botón grande <strong>Voz</strong>, di un artista, género o canción y Musikapp la busca y reproduce al instante, armando una cola larga con sus mayores éxitos (<strong>30, 50 o 70 canciones</strong>) verificando enlaces para que suenen sin saltarse.</p>
+              <div class="guide-where">
+                <span class="guide-where-label">📍 Dónde encontrarlo</span>
+                <p class="guide-where-path"><strong>Inicio</strong> o <strong>Buscar</strong> › toca el botón naranja <strong>🎤 Voz</strong> a la derecha del buscador (también en el <strong>Widget</strong>). Cambia la longitud en <strong>Ajustes → Tamaño de cola</strong>.</p>
+              </div>
+            </div>
           </article>
 
-          <article class="bento-card">
-            <div class="bento-icon coral">📂</div>
-            <h3>Carpetas MP3 de tu celular + Playlists</h3>
-            <p>Reproduce la música que ya tienes guardada en carpetas de tu teléfono, arrastra para ordenar canciones a tu gusto, guarda copias de respaldo y explora sugerencias diarias.</p>
+          <!-- 05: 24 géneros y momentos -->
+          <article class="guide-card" data-category="discover">
+            <button type="button" class="guide-shot-btn" data-guide-index="4" aria-label="Ampliar captura: Explora 24 géneros, momentos y Top Colombia">
+              <img src="./assets/guide/05-generos.webp" width="1280" height="720" loading="lazy" alt="Catálogo real de 24 géneros y momentos en Musikapp organizados por Colombia y Tropical, Urbano y Rock" />
+              <span class="guide-num-pill">05</span>
+              <span class="guide-zoom-pill">🔍 Ampliar captura</span>
+            </button>
+            <div class="guide-body">
+              <div class="guide-title-row">
+                <div class="bento-icon coral">✨</div>
+                <h3>24 géneros, momentos y Top Colombia diarios</h3>
+              </div>
+              <p class="guide-desc">Explora hasta <strong>18 playlists actualizadas</strong> en cada categoría —Top Colombia, Vallenato, Salsa, Merengue, Bachata, Popular, Reggaetón, Rock, Electrónica, Gym, Viaje y más— junto a sugerencias personalizadas según lo que escuchas.</p>
+              <div class="guide-where">
+                <span class="guide-where-label">📍 Dónde encontrarlo</span>
+                <p class="guide-where-path"><strong>Inicio</strong> › desliza los botones de <strong>Explorar hoy en YouTube</strong> o toca <strong>⊞ 24 géneros</strong> a la derecha para abrir el menú completo por grupos.</p>
+              </div>
+            </div>
           </article>
 
-          <article class="bento-card bento-wide">
-            <div class="bento-icon violet">🔄</div>
-            <h3>Controles rápidos, Widget y Auto-actualizaciones</h3>
-            <p>Cambia de canción en el bolsillo con doble clic en los botones de volumen, controla todo desde el <strong>Widget 4×1</strong> en tu pantalla principal, ajusta el <strong>Ecualizador con Bass Boost</strong> y recibe nuevas versiones directo dentro de Musikapp.</p>
+          <!-- 06: Cola inteligente + Radio -->
+          <article class="guide-card" data-category="discover">
+            <button type="button" class="guide-shot-btn" data-guide-index="5" aria-label="Ampliar captura: Cola inteligente para subir canciones, arrastrar y activar Radio">
+              <img src="./assets/guide/06-cola.webp" width="1280" height="720" loading="lazy" alt="Cola de reproducción real de Musikapp con botón subir a continuación, arrastrar para ordenar y Radio ON" />
+              <span class="guide-num-pill">06</span>
+              <span class="guide-zoom-pill">🔍 Ampliar captura</span>
+            </button>
+            <div class="guide-body">
+              <div class="guide-title-row">
+                <div class="bento-icon violet">☰</div>
+                <h3>Cola inteligente: subir ↑, arrastrar = y Radio</h3>
+              </div>
+              <p class="guide-desc">Organiza tu música sobre la marcha sin cortar la canción que suena: toca <strong>↑</strong> para enviar cualquier tema a sonar a continuación, arrastra las rayitas <strong>=</strong> para ordenar manualmente y deja <strong>Radio ON</strong> para seguir escuchando temas similares al terminar.</p>
+              <div class="guide-where">
+                <span class="guide-where-label">📍 Dónde encontrarlo</span>
+                <p class="guide-where-path"><strong>Reproductor</strong> › barra inferior toca <strong>Cola</strong> › usa <strong>↑</strong>, <strong>=</strong>, <strong>Radio ON</strong> o <strong>Ir a actual</strong> (también funciona dentro de tus playlists).</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- 07: Carpetas MP3 locales y Biblioteca -->
+          <article class="guide-card" data-category="offline">
+            <button type="button" class="guide-shot-btn" data-guide-index="6" aria-label="Ampliar captura: Carpetas MP3 de tu celular y archivos locales">
+              <img src="./assets/guide/07-carpetas.webp" width="1280" height="720" loading="lazy" alt="Pestaña Buscar de Musikapp con botones Abrir archivo, Elegir carpeta y Tus carpetas de música guardadas" />
+              <span class="guide-num-pill">07</span>
+              <span class="guide-zoom-pill">🔍 Ampliar captura</span>
+            </button>
+            <div class="guide-body">
+              <div class="guide-title-row">
+                <div class="bento-icon emerald">📂</div>
+                <h3>Carpetas MP3 de tu celular y Biblioteca offline</h3>
+              </div>
+              <p class="guide-desc">Reproduce los archivos MP3, M4A, FLAC o WAV que ya tienes en la memoria de tu celular. Al elegir una carpeta con subcarpetas por género, Musikapp las recuerda para abrirlas siempre en 1 toque sin volver a buscarlas.</p>
+              <div class="guide-where">
+                <span class="guide-where-label">📍 Dónde encontrarlo</span>
+                <p class="guide-where-path"><strong>Buscar</strong> › toca <strong>Abrir archivo</strong> o <strong>Elegir carpeta</strong> · Tus carpetas fijas aparecen en <strong>Tus carpetas de música</strong>. Gestiona descargas y listas en <strong>Biblioteca</strong>.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- 08: Ecualizador, Graves, Letras y Temporizador -->
+          <article class="guide-card" data-category="playback">
+            <button type="button" class="guide-shot-btn" data-guide-index="7" aria-label="Ampliar captura: Ecualizador de 5 bandas, Bass Boost, Letras y Temporizador">
+              <img src="./assets/guide/08-ecualizador.webp" width="1280" height="720" loading="lazy" alt="Ecualizador de 5 bandas y Refuerzo de graves Bass Boost activo dentro de Musikapp" />
+              <span class="guide-num-pill">08</span>
+              <span class="guide-zoom-pill">🔍 Ampliar captura</span>
+            </button>
+            <div class="guide-body">
+              <div class="guide-title-row">
+                <div class="bento-icon coral">🎚️</div>
+                <h3>Ecualizador 5 bandas, Graves, Letras y Timer</h3>
+              </div>
+              <p class="guide-desc">Ajusta el sonido con perfiles rápidos (<strong>Graves +, Rock, Salsa/Latino, Vallenato/Acústico</strong>), <strong>Bass Boost</strong> y 5 bandas manuales. Desde el mismo reproductor también abres <strong>Letras sincronizadas</strong>, velocidad (<strong>0.5x–2x</strong>) y <strong>Temporizador de apagado</strong>.</p>
+              <div class="guide-where">
+                <span class="guide-where-label">📍 Dónde encontrarlo</span>
+                <p class="guide-where-path"><strong>Reproductor</strong> › arriba a la derecha toca <strong>1x</strong> (velocidad), el icono de <strong>barras</strong> (Ecualizador) o la <strong>luna</strong> (Temporizador) · Abajo toca <strong>Letra</strong>.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- 09: Controles rápidos y Widget 4x1 -->
+          <article class="guide-card" data-category="controls">
+            <button type="button" class="guide-shot-btn" data-guide-index="8" aria-label="Ampliar captura: Controles rápidos con botones de volumen y Widget 4x1">
+              <img src="./assets/guide/09-controles-widget.webp" width="1280" height="720" loading="lazy" alt="Sección Controles rápidos de Musikapp con doble clic en volumen y botón para agregar Widget 4x1" />
+              <span class="guide-num-pill">09</span>
+              <span class="guide-zoom-pill">🔍 Ampliar captura</span>
+            </button>
+            <div class="guide-body">
+              <div class="guide-title-row">
+                <div class="bento-icon cyan">🎛️</div>
+                <h3>Controles rápidos en bolsillo y Widget 4×1</h3>
+              </div>
+              <p class="guide-desc">Cambia de canción con la pantalla apagada usando <strong>doble clic rápido en Subir Volumen</strong> (siguiente) o <strong>Bajar Volumen</strong> (anterior) sin cambiar tu volumen ni permisos invasivos. Además agrega el <strong>Widget 4×1</strong> entre tus apps con pausa, cambio de canción y voz.</p>
+              <div class="guide-where">
+                <span class="guide-where-label">📍 Dónde encontrarlo</span>
+                <p class="guide-where-path"><strong>Ajustes</strong> › tarjeta <strong>Controles rápidos</strong> › activa <strong>Doble clic en volumen</strong> y toca <strong>Agregar Widget rápido (4×1) entre tus apps</strong>.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- 10: Actualizaciones automáticas y Respaldo -->
+          <article class="guide-card" data-category="controls">
+            <button type="button" class="guide-shot-btn" data-guide-index="9" aria-label="Ampliar captura: Actualizaciones automáticas dentro de Musikapp y copias de respaldo">
+              <img src="./assets/guide/10-actualizaciones.webp" width="1280" height="720" loading="lazy" alt="Tarjeta Actualizaciones de Musikapp en Ajustes mostrando la versión instalada y el botón Buscar actualizaciones" />
+              <span class="guide-num-pill">10</span>
+              <span class="guide-zoom-pill">🔍 Ampliar captura</span>
+            </button>
+            <div class="guide-body">
+              <div class="guide-title-row">
+                <div class="bento-icon violet">🔄</div>
+                <h3>Actualizaciones automáticas y Copias de respaldo</h3>
+              </div>
+              <p class="guide-desc">Cuando publicamos mejoras, Musikapp te avisa y descarga la actualización exacta para tu celular sin perder playlists ni descargas. También puedes exportar o restaurar un respaldo completo de tus listas para llevarlas a otro equipo.</p>
+              <div class="guide-where">
+                <span class="guide-where-label">📍 Dónde encontrarlo</span>
+                <p class="guide-where-path"><strong>Ajustes</strong> › arriba en <strong>Actualizaciones de Musikapp</strong> toca <strong>Buscar actualizaciones ahora</strong> · Más abajo en <strong>Copias de respaldo</strong> exporta o restaura tus playlists.</p>
+              </div>
+            </div>
           </article>
         </div>
       </div>
@@ -371,6 +544,28 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Visor Lightbox para ampliar capturas reales de la guía -->
+  <div class="lightbox hidden" id="guide-lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lightbox-backdrop" id="lb-backdrop"></div>
+    <div class="lightbox-dialog">
+      <div class="lightbox-header">
+        <div class="lightbox-heading">
+          <span class="lightbox-counter" id="lb-counter">1 / 10</span>
+          <h3 id="lb-title">Guía visual de Musikapp</h3>
+        </div>
+        <button type="button" class="lightbox-close" id="lb-close" aria-label="Cerrar vista ampliada">✕</button>
+      </div>
+      <div class="lightbox-stage">
+        <button type="button" class="lightbox-nav lightbox-prev" id="lb-prev" aria-label="Captura anterior">‹</button>
+        <img src="" alt="" id="lb-img" class="lightbox-img" />
+        <button type="button" class="lightbox-nav lightbox-next" id="lb-next" aria-label="Captura siguiente">›</button>
+      </div>
+      <div class="lightbox-footer">
+        <p class="lightbox-where" id="lb-where"></p>
+      </div>
+    </div>
+  </div>
 
   <script src="./app.js"></script>
 </body>

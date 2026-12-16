@@ -616,9 +616,129 @@ function setupActions() {
   });
 }
 
+function setupVisualGuide() {
+  const filterBtns = Array.from(document.querySelectorAll(".guide-filter-btn"));
+  const cards = Array.from(document.querySelectorAll(".guide-card"));
+  const shotBtns = Array.from(document.querySelectorAll(".guide-shot-btn"));
+
+  const lightbox = document.getElementById("guide-lightbox");
+  const lbBackdrop = document.getElementById("lb-backdrop");
+  const lbClose = document.getElementById("lb-close");
+  const lbPrev = document.getElementById("lb-prev");
+  const lbNext = document.getElementById("lb-next");
+  const lbImg = document.getElementById("lb-img");
+  const lbTitle = document.getElementById("lb-title");
+  const lbCounter = document.getElementById("lb-counter");
+  const lbWhere = document.getElementById("lb-where");
+
+  // Filtros por categoría
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.filter || "all";
+      filterBtns.forEach((b) => {
+        const isActive = b === btn;
+        b.classList.toggle("active", isActive);
+        b.setAttribute("aria-selected", isActive ? "true" : "false");
+      });
+      cards.forEach((card) => {
+        const cat = card.dataset.category || "";
+        const visible = target === "all" || cat === target;
+        card.classList.toggle("hidden", !visible);
+      });
+    });
+  });
+
+  if (!lightbox || !lbImg || shotBtns.length === 0) return;
+
+  // Construir catálogo seguro leyendo directamente las tarjetas del DOM
+  const items = cards.map((card) => {
+    const img = card.querySelector(".guide-shot-btn img");
+    const h3 = card.querySelector("h3");
+    const wherePath = card.querySelector(".guide-where-path");
+    const src = (img && img.getAttribute("src")) || "";
+    return {
+      src: src.startsWith("./assets/guide/") ? src : "",
+      alt: (img && img.getAttribute("alt")) || "",
+      title: (h3 && h3.textContent.trim()) || "Musikapp",
+      where: (wherePath && wherePath.textContent.trim()) || ""
+    };
+  });
+
+  let activeIdx = 0;
+  let lastTriggerEl = null;
+
+  function renderLightbox(index) {
+    if (items.length === 0) return;
+    activeIdx = (index + items.length) % items.length;
+    const item = items[activeIdx];
+    if (!item || !item.src) return;
+    lbImg.src = item.src;
+    lbImg.alt = item.alt;
+    lbTitle.textContent = item.title;
+    lbCounter.textContent = `${activeIdx + 1} / ${items.length}`;
+    lbWhere.textContent = item.where ? `📍 Dónde encontrarlo: ${item.where}` : "";
+  }
+
+  function openLightbox(index, triggerEl) {
+    lastTriggerEl = triggerEl || null;
+    renderLightbox(index);
+    lightbox.classList.remove("hidden");
+    document.body.classList.add("modal-open");
+    if (lbClose) lbClose.focus();
+  }
+
+  function closeLightbox() {
+    lightbox.classList.add("hidden");
+    document.body.classList.remove("modal-open");
+    if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
+      lastTriggerEl.focus();
+    }
+  }
+
+  shotBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = parseInt(btn.dataset.guideIndex || "0", 10);
+      openLightbox(Number.isNaN(idx) ? 0 : idx, btn);
+    });
+  });
+
+  if (lbClose) lbClose.addEventListener("click", closeLightbox);
+  if (lbBackdrop) lbBackdrop.addEventListener("click", closeLightbox);
+  if (lbPrev) lbPrev.addEventListener("click", () => renderLightbox(activeIdx - 1));
+  if (lbNext) lbNext.addEventListener("click", () => renderLightbox(activeIdx + 1));
+
+  // Navegación por teclado (Esc, flechas izquierda/derecha)
+  document.addEventListener("keydown", (ev) => {
+    if (lightbox.classList.contains("hidden")) return;
+    if (ev.key === "Escape") {
+      closeLightbox();
+    } else if (ev.key === "ArrowLeft") {
+      renderLightbox(activeIdx - 1);
+    } else if (ev.key === "ArrowRight") {
+      renderLightbox(activeIdx + 1);
+    }
+  });
+
+  // Navegación táctil (swipe horizontal en celulares)
+  let touchStartX = 0;
+  lightbox.addEventListener("touchstart", (ev) => {
+    if (ev.touches && ev.touches.length === 1) {
+      touchStartX = ev.touches[0].clientX;
+    }
+  }, { passive: true });
+  lightbox.addEventListener("touchend", (ev) => {
+    if (!ev.changedTouches || ev.changedTouches.length !== 1) return;
+    const dx = ev.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 48) {
+      renderLightbox(dx > 0 ? activeIdx - 1 : activeIdx + 1);
+    }
+  }, { passive: true });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   renderManifest(FALLBACK_MANIFEST);
   loadLiveVersion();
   setupInteractivePhoneMockup();
   setupActions();
+  setupVisualGuide();
 });
