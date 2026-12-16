@@ -3,42 +3,41 @@ const VERSION_JSON_URL = "./version.json";
 const GITHUB_API_LATEST = `https://api.github.com/repos/${REPO}/releases/latest`;
 
 const FALLBACK_MANIFEST = {
-  versionCode: 18,
-  versionName: "2.5.0",
+  versionCode: 19,
+  versionName: "2.5.1",
   releaseDate: "2026-12-15",
   changelog: [
-    "Carpetas de música local guardadas permanentemente y visibles directo en la pestaña Buscar (con botón Play rápido en 1 toque y permiso persistente blindado para HyperOS/Android 15).",
-    "Ajustes más limpios: unificamos las actualizaciones en «Actualizaciones de Musikapp» y simplificamos la sección de mantenimiento.",
-    "Portal oficial en Vercel conectado (musikapp-releases.vercel.app) para abrir y compartir fácilmente con tu familia.",
-    "Incluye todas las mejoras anteriores: exclusividad total Google Home vs. celular, colas largas sin saltos anti-403 y Widget 4×1."
+    "Arreglado el arranque de la primera canción al pedir por voz desde el Widget tras cerrar la app (pre-calentamiento del motor, recuperación automática de AudioFocus y rescate anti-cuelgue, especialmente en equipos de 32 bits).",
+    "Actualizador aún más rápido: consulta Vercel en tiempo real, detecta la arquitectura exacta (32 bits / 64 bits / emulador) y agrega scroll al cuadro de novedades.",
+    "Carpetas de música local guardadas permanentemente y visibles directo en Buscar + Ajustes más limpios."
   ],
   apks: {
     arm64: {
       label: "Celulares Android modernos (64 bits)",
       hint: "Recomendado · POCO, Xiaomi, Samsung, Motorola, Pixel",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.0-arm64.apk`,
-      sizeBytes: 75299897,
+      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.1-arm64.apk`,
+      sizeBytes: 75303000,
       sha256: ""
     },
     arm32: {
       label: "Celulares Android antiguos (32 bits)",
       hint: "Equipos Android 8+ de gama básica o antiguos",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.0-arm32.apk`,
-      sizeBytes: 68646172,
+      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.1-arm32.apk`,
+      sizeBytes: 68649000,
       sha256: ""
     },
     universal: {
       label: "Instalador Universal (cualquier Android)",
       hint: "Incluye 64 bits + 32 bits + PC en un solo APK",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.0-universal.apk`,
-      sizeBytes: 220693802,
+      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.1-universal.apk`,
+      sizeBytes: 220697000,
       sha256: ""
     },
     x86_64: {
       label: "Emulador de PC (MEmu, BlueStacks, LDPlayer)",
       hint: "Arquitectura x86_64 para Windows / tablets Intel",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.0-x86_64.apk`,
-      sizeBytes: 78291586,
+      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.1-x86_64.apk`,
+      sizeBytes: 78295000,
       sha256: ""
     }
   }
