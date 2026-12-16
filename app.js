@@ -1,55 +1,58 @@
-const REPO = "Dragon-07/musikapp-releases";
-const TRUSTED_RELEASE_PREFIX = `https://github.com/${REPO}/releases/`;
 const VERSION_JSON_URL = "./version.json";
-const GITHUB_API_LATEST = `https://api.github.com/repos/${REPO}/releases/latest`;
-
-function isTrustedReleaseUrl(url) {
-  return typeof url === "string" && url.startsWith(TRUSTED_RELEASE_PREFIX);
-}
 
 const FALLBACK_MANIFEST = {
   versionCode: 24,
   versionName: "2.5.6",
   releaseDate: "2026-12-16",
-  changelog: [
-    "Actualización del sistema con mejoras generales de estabilidad y rendimiento."
-  ],
   apks: {
     arm64: {
       label: "Celulares Android modernos (64 bits)",
       hint: "Recomendado · POCO, Xiaomi, Samsung, Motorola, Pixel",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.6-arm64.apk`,
-      sizeBytes: 75303000,
-      sha256: ""
+      fileName: "Musikapp-v2.5.6-arm64.apk",
+      sizeBytes: 75344415
     },
     arm32: {
       label: "Celulares Android antiguos (32 bits)",
       hint: "Equipos Android 8+ de gama básica o antiguos",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.6-arm32.apk`,
-      sizeBytes: 68649000,
-      sha256: ""
+      fileName: "Musikapp-v2.5.6-arm32.apk",
+      sizeBytes: 68690686
     },
     universal: {
       label: "Instalador Universal (cualquier Android)",
       hint: "Incluye 64 bits + 32 bits + PC en un solo APK",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.6-universal.apk`,
-      sizeBytes: 220697000,
-      sha256: ""
+      fileName: "Musikapp-v2.5.6-universal.apk",
+      sizeBytes: 220738321
     },
     x86_64: {
       label: "Emulador de PC (MEmu, BlueStacks, LDPlayer)",
       hint: "Arquitectura x86_64 para Windows / tablets Intel",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.6-x86_64.apk`,
-      sizeBytes: 78295000,
-      sha256: ""
+      fileName: "Musikapp-v2.5.6-x86_64.apk",
+      sizeBytes: 78336095
     }
   }
 };
 
 let currentManifest = FALLBACK_MANIFEST;
-let activePrimarySha256 = "";
 let activeDownloadController = null;
 let isDownloadingNow = false;
+
+function extractFileNameFromEntry(apkEntry) {
+  if (!apkEntry) return "Musikapp.apk";
+  if (apkEntry.fileName) return apkEntry.fileName;
+  const parts = String(apkEntry.url || "").split("/");
+  return parts[parts.length - 1] || "Musikapp.apk";
+}
+
+function buildDownloadEndpoint(versionName, apkEntry) {
+  const cleanVer = String(versionName || currentManifest.versionName || "2.5.6").replace(/^v/i, "");
+  const tag = `v${cleanVer}`;
+  const fileName = extractFileNameFromEntry(apkEntry);
+  return `/api/download?tag=${encodeURIComponent(tag)}&file=${encodeURIComponent(fileName)}`;
+}
+
+function isSafeDownloadUrl(url) {
+  return typeof url === "string" && (url.startsWith("/api/download?") || url.startsWith("blob:"));
+}
 
 function formatMb(bytes) {
   if (!bytes || bytes <= 0) return "";
@@ -160,11 +163,10 @@ function showToast(msg) {
 
 async function renderManifest(manifest) {
   currentManifest = manifest;
-  const ver = manifest.versionName || "2.5.0";
+  const ver = manifest.versionName || "2.5.6";
   const profile = await detectDeviceProfileAsync();
   const apks = manifest.apks || FALLBACK_MANIFEST.apks;
   const primary = apks[profile.key] || apks.universal || apks.arm64;
-  activePrimarySha256 = (primary && primary.sha256) || "";
 
   document.getElementById("nav-version").textContent = `v${ver}`;
   document.getElementById("hero-pill-text").textContent = `Última versión oficial · v${ver} con actualización automática`;
@@ -176,9 +178,10 @@ async function renderManifest(manifest) {
 
   const primaryBtn = document.getElementById("primary-download-btn");
   const navBtn = document.getElementById("nav-download-btn");
-  if (primary && isTrustedReleaseUrl(primary.url)) {
-    primaryBtn.href = primary.url;
-    navBtn.href = primary.url;
+  if (primary) {
+    const primaryHref = buildDownloadEndpoint(ver, primary);
+    primaryBtn.href = primaryHref;
+    navBtn.href = primaryHref;
     bindLiveDownloadLink(primaryBtn, primary, ver);
     bindLiveDownloadLink(navBtn, primary, ver);
   }
@@ -190,13 +193,13 @@ async function renderManifest(manifest) {
   // Enlaces rápidos de respaldo (32 bits y Universal) siempre visibles a 1 toque
   const quickArm32 = document.getElementById("quick-arm32-link");
   const quickUniv = document.getElementById("quick-universal-link");
-  if (quickArm32 && apks.arm32 && isTrustedReleaseUrl(apks.arm32.url)) {
-    quickArm32.href = apks.arm32.url;
+  if (quickArm32 && apks.arm32) {
+    quickArm32.href = buildDownloadEndpoint(ver, apks.arm32);
     quickArm32.textContent = `📲 Celular 32 bits (${formatMb(apks.arm32.sizeBytes) || "65.5 MB"})`;
     bindLiveDownloadLink(quickArm32, apks.arm32, ver);
   }
-  if (quickUniv && apks.universal && isTrustedReleaseUrl(apks.universal.url)) {
-    quickUniv.href = apks.universal.url;
+  if (quickUniv && apks.universal) {
+    quickUniv.href = buildDownloadEndpoint(ver, apks.universal);
     quickUniv.textContent = `📦 Universal · sirve en todos (${formatMb(apks.universal.sizeBytes) || "210 MB"})`;
     bindLiveDownloadLink(quickUniv, apks.universal, ver);
   }
@@ -212,10 +215,10 @@ async function renderManifest(manifest) {
   ];
   for (const item of order) {
     const entry = apks[item.key];
-    if (!entry || !isTrustedReleaseUrl(entry.url)) continue;
+    if (!entry) continue;
     const a = document.createElement("a");
     a.className = "variant-item";
-    a.href = entry.url;
+    a.href = buildDownloadEndpoint(ver, entry);
     a.rel = "noopener noreferrer";
 
     const infoDiv = document.createElement("div");
@@ -237,23 +240,8 @@ async function renderManifest(manifest) {
     variantsList.appendChild(a);
   }
 
-  // Novedades / Changelog
-  document.getElementById("changelog-title").textContent = `Musikapp v${ver}`;
-  document.getElementById("changelog-date").textContent = manifest.releaseDate
-    ? `Publicado el ${formatDateEs(manifest.releaseDate)}`
-    : "Última versión estable";
-  document.getElementById("footer-version").textContent = `Última versión: v${ver}`;
-
-  const listEl = document.getElementById("changelog-list");
-  listEl.innerHTML = "";
-  const rawNotes = Array.isArray(manifest.changelog) && manifest.changelog.length > 0
-    ? manifest.changelog
-    : FALLBACK_MANIFEST.changelog;
-  // Mostrar solo una descripción general y discreta (sin detalles internos extensos)
-  const discreetLine = rawNotes[0] || "Actualización del sistema con mejoras generales de estabilidad y rendimiento.";
-  const li = document.createElement("li");
-  li.textContent = discreetLine;
-  listEl.appendChild(li);
+  const footerVer = document.getElementById("footer-version");
+  if (footerVer) footerVer.textContent = `Última versión: v${ver}`;
 }
 
 async function loadLiveVersion() {
@@ -265,38 +253,6 @@ async function loadLiveVersion() {
         renderManifest(data);
         return;
       }
-    }
-  } catch (_) {
-    // Fallback a GitHub Releases API o manifest local
-  }
-
-  try {
-    const resp = await fetch(GITHUB_API_LATEST, {
-      headers: { Accept: "application/vnd.github+json" }
-    });
-    if (resp.ok) {
-      const rel = await resp.json();
-      const ver = (rel.tag_name || "").replace(/^v/i, "") || FALLBACK_MANIFEST.versionName;
-      const assets = Array.isArray(rel.assets) ? rel.assets : [];
-      const findApk = (kw) => assets.find((a) => a.name.toLowerCase().includes(kw) && a.name.endsWith(".apk"));
-      const arm64 = findApk("arm64") || findApk("celular");
-      const arm32 = findApk("arm32") || findApk("armeabi");
-      const universal = findApk("universal");
-      const x86 = findApk("x86_64") || findApk("emulador");
-
-      const dynamicManifest = {
-        ...FALLBACK_MANIFEST,
-        versionName: ver,
-        releaseDate: (rel.published_at || "").slice(0, 10),
-        apks: {
-          arm64: arm64 ? { ...FALLBACK_MANIFEST.apks.arm64, url: arm64.browser_download_url, sizeBytes: arm64.size } : FALLBACK_MANIFEST.apks.arm64,
-          arm32: arm32 ? { ...FALLBACK_MANIFEST.apks.arm32, url: arm32.browser_download_url, sizeBytes: arm32.size } : FALLBACK_MANIFEST.apks.arm32,
-          universal: universal ? { ...FALLBACK_MANIFEST.apks.universal, url: universal.browser_download_url, sizeBytes: universal.size } : FALLBACK_MANIFEST.apks.universal,
-          x86_64: x86 ? { ...FALLBACK_MANIFEST.apks.x86_64, url: x86.browser_download_url, sizeBytes: x86.size } : FALLBACK_MANIFEST.apks.x86_64
-        }
-      };
-      renderManifest(dynamicManifest);
-      return;
     }
   } catch (_) {}
 
@@ -409,7 +365,7 @@ function setupInteractivePhoneMockup() {
 }
 
 function bindLiveDownloadLink(anchorEl, apkEntry, versionName) {
-  if (!anchorEl || !apkEntry || !apkEntry.url) return;
+  if (!anchorEl || !apkEntry) return;
   anchorEl.onclick = (ev) => {
     // Permitir abrir en otra pestaña con Ctrl/Cmd clic en PC
     if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
@@ -418,14 +374,8 @@ function bindLiveDownloadLink(anchorEl, apkEntry, versionName) {
   };
 }
 
-function extractFileNameFromEntry(apkEntry) {
-  if (apkEntry.fileName) return apkEntry.fileName;
-  const parts = String(apkEntry.url || "").split("/");
-  return parts[parts.length - 1] || "Musikapp.apk";
-}
-
 function triggerNativeBrowserDownload(url, fileName) {
-  if (!isTrustedReleaseUrl(url) && !String(url).startsWith("blob:")) return;
+  if (!isSafeDownloadUrl(url)) return;
   const tmp = document.createElement("a");
   tmp.href = url;
   tmp.download = fileName;
@@ -446,8 +396,11 @@ async function startTrackedDownload(apkEntry, versionName) {
   const cancelBtn = document.getElementById("dl-cancel-btn");
   const directLink = document.getElementById("dl-direct-fallback-link");
 
+  const fileName = extractFileNameFromEntry(apkEntry);
+  const streamUrl = buildDownloadEndpoint(versionName, apkEntry);
+
   if (!panel) {
-    triggerNativeBrowserDownload(apkEntry.url, extractFileNameFromEntry(apkEntry));
+    triggerNativeBrowserDownload(streamUrl, fileName);
     return;
   }
 
@@ -455,8 +408,6 @@ async function startTrackedDownload(apkEntry, versionName) {
     activeDownloadController.abort();
   }
 
-  const fileName = extractFileNameFromEntry(apkEntry);
-  const tag = `v${String(versionName || currentManifest.versionName || "2.5.0").replace(/^v/i, "")}`;
   const expectedTotal = apkEntry.sizeBytes || 0;
   const isVeryLarge = expectedTotal > 140 * 1024 * 1024;
   const deviceMemGb = Number(navigator.deviceMemory || 0);
@@ -464,7 +415,7 @@ async function startTrackedDownload(apkEntry, versionName) {
 
   panel.classList.remove("hidden", "done");
   noteEl.classList.add("hidden");
-  directLink.href = apkEntry.url;
+  directLink.href = streamUrl;
   directLink.onclick = null;
   cancelBtn.classList.remove("hidden");
   titleEl.textContent = `Descargando ${fileName}`;
@@ -475,7 +426,7 @@ async function startTrackedDownload(apkEntry, versionName) {
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
   // Si es el Universal de 210 MB en un celular con poca RAM (<4 GB), usar descarga nativa directa
-  // para evitar cierres por memoria del navegador, pero dejando instrucciones claras visibles.
+  // desde nuestro servidor para evitar cierres por memoria del navegador.
   if (lowRamForUniversal) {
     pctEl.textContent = "En curso";
     fillEl.style.width = "100%";
@@ -485,21 +436,19 @@ async function startTrackedDownload(apkEntry, versionName) {
       "⬇️ <strong>Tu descarga ya comenzó.</strong> Para ver el porcentaje real en tu celular: desliza hacia abajo la <strong>barra superior de notificaciones</strong> o toca <strong>⋮ → Descargas</strong> en tu navegador.";
     noteEl.classList.remove("hidden");
     cancelBtn.classList.add("hidden");
-    triggerNativeBrowserDownload(apkEntry.url, fileName);
+    triggerNativeBrowserDownload(streamUrl, fileName);
     return;
   }
 
-  // En localhost/file:// no existe /api/download -> usar descarga directa
   const canUseEdgeStream = window.location.protocol.startsWith("http") &&
     !window.location.hostname.includes("localhost") &&
     !window.location.hostname.includes("127.0.0.1");
 
   if (!canUseEdgeStream) {
-    triggerNativeBrowserDownload(apkEntry.url, fileName);
+    triggerNativeBrowserDownload(streamUrl, fileName);
     return;
   }
 
-  const streamUrl = `/api/download?tag=${encodeURIComponent(tag)}&file=${encodeURIComponent(fileName)}`;
   const controller = new AbortController();
   activeDownloadController = controller;
   isDownloadingNow = true;
@@ -589,31 +538,21 @@ async function startTrackedDownload(apkEntry, versionName) {
       "⬇️ <strong>Tu descarga inició directamente en el navegador.</strong> Desliza la <strong>barra superior de notificaciones</strong> o toca <strong>⋮ → Descargas</strong> para ver el progreso en vivo.";
     noteEl.classList.remove("hidden");
     cancelBtn.classList.add("hidden");
-    triggerNativeBrowserDownload(apkEntry.url, fileName);
+    triggerNativeBrowserDownload(streamUrl, fileName);
   }
 }
 
 function setupActions() {
-  document.getElementById("whatsapp-share-btn").addEventListener("click", () => {
-    const ver = currentManifest.versionName || "2.4.0";
-    const pageUrl = window.location.href;
-    const text = `🎧 Descarga *Musikapp v${ver}* para Android (música sin anuncios, video HD, descargas M4A/MP3, Google Home y actualización automática):\n${pageUrl}`;
-    const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    window.open(waUrl, "_blank", "noopener,noreferrer");
-  });
-
-  document.getElementById("copy-sha-btn").addEventListener("click", async () => {
-    if (!activePrimarySha256) {
-      showToast("SHA-256 verificado automáticamente al actualizar dentro de Musikapp");
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(activePrimarySha256);
-      showToast("SHA-256 copiado al portapapeles ✓");
-    } catch (_) {
-      showToast(`SHA-256: ${activePrimarySha256.slice(0, 20)}...`);
-    }
-  });
+  const shareBtn = document.getElementById("whatsapp-share-btn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", () => {
+      const ver = currentManifest.versionName || "2.5.6";
+      const pageUrl = window.location.href;
+      const text = `🎧 Descarga *Musikapp v${ver}* para Android (música sin anuncios, video HD, descargas M4A/MP3, Google Home y actualización automática):\n${pageUrl}`;
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    });
+  }
 }
 
 function setupVisualGuide() {
