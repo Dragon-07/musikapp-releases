@@ -3,40 +3,38 @@ const VERSION_JSON_URL = "./version.json";
 const GITHUB_API_LATEST = `https://api.github.com/repos/${REPO}/releases/latest`;
 
 const FALLBACK_MANIFEST = {
-  versionCode: 19,
-  versionName: "2.5.1",
-  releaseDate: "2026-12-15",
+  versionCode: 20,
+  versionName: "2.5.2",
+  releaseDate: "2026-12-16",
   changelog: [
-    "Arreglado el arranque de la primera canción al pedir por voz desde el Widget tras cerrar la app (pre-calentamiento del motor, recuperación automática de AudioFocus y rescate anti-cuelgue, especialmente en equipos de 32 bits).",
-    "Actualizador aún más rápido: consulta Vercel en tiempo real, detecta la arquitectura exacta (32 bits / 64 bits / emulador) y agrega scroll al cuadro de novedades.",
-    "Carpetas de música local guardadas permanentemente y visibles directo en Buscar + Ajustes más limpios."
+    "Actualización del sistema con mejoras generales de estabilidad y rendimiento."
   ],
   apks: {
     arm64: {
       label: "Celulares Android modernos (64 bits)",
       hint: "Recomendado · POCO, Xiaomi, Samsung, Motorola, Pixel",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.1-arm64.apk`,
+      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.2-arm64.apk`,
       sizeBytes: 75303000,
       sha256: ""
     },
     arm32: {
       label: "Celulares Android antiguos (32 bits)",
       hint: "Equipos Android 8+ de gama básica o antiguos",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.1-arm32.apk`,
+      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.2-arm32.apk`,
       sizeBytes: 68649000,
       sha256: ""
     },
     universal: {
       label: "Instalador Universal (cualquier Android)",
       hint: "Incluye 64 bits + 32 bits + PC en un solo APK",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.1-universal.apk`,
+      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.2-universal.apk`,
       sizeBytes: 220697000,
       sha256: ""
     },
     x86_64: {
       label: "Emulador de PC (MEmu, BlueStacks, LDPlayer)",
       hint: "Arquitectura x86_64 para Windows / tablets Intel",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.1-x86_64.apk`,
+      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.2-x86_64.apk`,
       sizeBytes: 78295000,
       sha256: ""
     }
@@ -233,14 +231,14 @@ async function renderManifest(manifest) {
 
   const listEl = document.getElementById("changelog-list");
   listEl.innerHTML = "";
-  const notes = Array.isArray(manifest.changelog) && manifest.changelog.length > 0
+  const rawNotes = Array.isArray(manifest.changelog) && manifest.changelog.length > 0
     ? manifest.changelog
     : FALLBACK_MANIFEST.changelog;
-  for (const line of notes) {
-    const li = document.createElement("li");
-    li.textContent = line;
-    listEl.appendChild(li);
-  }
+  // Mostrar solo una descripción general y discreta (sin detalles internos extensos)
+  const discreetLine = rawNotes[0] || "Actualización del sistema con mejoras generales de estabilidad y rendimiento.";
+  const li = document.createElement("li");
+  li.textContent = discreetLine;
+  listEl.appendChild(li);
 }
 
 async function loadLiveVersion() {
