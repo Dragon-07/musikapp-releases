@@ -1,10 +1,15 @@
 const REPO = "Dragon-07/musikapp-releases";
+const TRUSTED_RELEASE_PREFIX = `https://github.com/${REPO}/releases/`;
 const VERSION_JSON_URL = "./version.json";
 const GITHUB_API_LATEST = `https://api.github.com/repos/${REPO}/releases/latest`;
 
+function isTrustedReleaseUrl(url) {
+  return typeof url === "string" && url.startsWith(TRUSTED_RELEASE_PREFIX);
+}
+
 const FALLBACK_MANIFEST = {
-  versionCode: 21,
-  versionName: "2.5.3",
+  versionCode: 22,
+  versionName: "2.5.4",
   releaseDate: "2026-12-16",
   changelog: [
     "Actualización del sistema con mejoras generales de estabilidad y rendimiento."
@@ -13,28 +18,28 @@ const FALLBACK_MANIFEST = {
     arm64: {
       label: "Celulares Android modernos (64 bits)",
       hint: "Recomendado · POCO, Xiaomi, Samsung, Motorola, Pixel",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.3-arm64.apk`,
+      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.4-arm64.apk`,
       sizeBytes: 75303000,
       sha256: ""
     },
     arm32: {
       label: "Celulares Android antiguos (32 bits)",
       hint: "Equipos Android 8+ de gama básica o antiguos",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.3-arm32.apk`,
+      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.4-arm32.apk`,
       sizeBytes: 68649000,
       sha256: ""
     },
     universal: {
       label: "Instalador Universal (cualquier Android)",
       hint: "Incluye 64 bits + 32 bits + PC en un solo APK",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.3-universal.apk`,
+      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.4-universal.apk`,
       sizeBytes: 220697000,
       sha256: ""
     },
     x86_64: {
       label: "Emulador de PC (MEmu, BlueStacks, LDPlayer)",
       hint: "Arquitectura x86_64 para Windows / tablets Intel",
-      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.3-x86_64.apk`,
+      url: `https://github.com/${REPO}/releases/latest/download/Musikapp-v2.5.4-x86_64.apk`,
       sizeBytes: 78295000,
       sha256: ""
     }
@@ -171,7 +176,7 @@ async function renderManifest(manifest) {
 
   const primaryBtn = document.getElementById("primary-download-btn");
   const navBtn = document.getElementById("nav-download-btn");
-  if (primary && primary.url) {
+  if (primary && isTrustedReleaseUrl(primary.url)) {
     primaryBtn.href = primary.url;
     navBtn.href = primary.url;
     bindLiveDownloadLink(primaryBtn, primary, ver);
@@ -185,18 +190,18 @@ async function renderManifest(manifest) {
   // Enlaces rápidos de respaldo (32 bits y Universal) siempre visibles a 1 toque
   const quickArm32 = document.getElementById("quick-arm32-link");
   const quickUniv = document.getElementById("quick-universal-link");
-  if (quickArm32 && apks.arm32) {
+  if (quickArm32 && apks.arm32 && isTrustedReleaseUrl(apks.arm32.url)) {
     quickArm32.href = apks.arm32.url;
     quickArm32.textContent = `📲 Celular 32 bits (${formatMb(apks.arm32.sizeBytes) || "65.5 MB"})`;
     bindLiveDownloadLink(quickArm32, apks.arm32, ver);
   }
-  if (quickUniv && apks.universal) {
+  if (quickUniv && apks.universal && isTrustedReleaseUrl(apks.universal.url)) {
     quickUniv.href = apks.universal.url;
     quickUniv.textContent = `📦 Universal · sirve en todos (${formatMb(apks.universal.sizeBytes) || "210 MB"})`;
     bindLiveDownloadLink(quickUniv, apks.universal, ver);
   }
 
-  // Lista de todas las variantes
+  // Lista de todas las variantes (construida con nodos DOM seguros + textContent: cero riesgo XSS)
   const variantsList = document.getElementById("variants-list");
   variantsList.innerHTML = "";
   const order = [
@@ -207,17 +212,27 @@ async function renderManifest(manifest) {
   ];
   for (const item of order) {
     const entry = apks[item.key];
-    if (!entry || !entry.url) continue;
+    if (!entry || !isTrustedReleaseUrl(entry.url)) continue;
     const a = document.createElement("a");
     a.className = "variant-item";
     a.href = entry.url;
-    a.innerHTML = `
-      <div class="variant-info">
-        <strong>${item.icon} ${entry.label || item.key}</strong>
-        <span>${entry.hint || "Instalador oficial firmado"}</span>
-      </div>
-      <span class="variant-size">${formatMb(entry.sizeBytes) || "APK"} ↓</span>
-    `;
+    a.rel = "noopener noreferrer";
+
+    const infoDiv = document.createElement("div");
+    infoDiv.className = "variant-info";
+    const strong = document.createElement("strong");
+    strong.textContent = `${item.icon} ${entry.label || item.key}`;
+    const hintSpan = document.createElement("span");
+    hintSpan.textContent = entry.hint || "Instalador oficial firmado";
+    infoDiv.appendChild(strong);
+    infoDiv.appendChild(hintSpan);
+
+    const sizeSpan = document.createElement("span");
+    sizeSpan.className = "variant-size";
+    sizeSpan.textContent = `${formatMb(entry.sizeBytes) || "APK"} ↓`;
+
+    a.appendChild(infoDiv);
+    a.appendChild(sizeSpan);
     bindLiveDownloadLink(a, entry, ver);
     variantsList.appendChild(a);
   }
@@ -410,10 +425,11 @@ function extractFileNameFromEntry(apkEntry) {
 }
 
 function triggerNativeBrowserDownload(url, fileName) {
+  if (!isTrustedReleaseUrl(url) && !String(url).startsWith("blob:")) return;
   const tmp = document.createElement("a");
   tmp.href = url;
   tmp.download = fileName;
-  tmp.rel = "noopener";
+  tmp.rel = "noopener noreferrer";
   document.body.appendChild(tmp);
   tmp.click();
   setTimeout(() => tmp.remove(), 1000);
@@ -583,7 +599,7 @@ function setupActions() {
     const pageUrl = window.location.href;
     const text = `🎧 Descarga *Musikapp v${ver}* para Android (música sin anuncios, video HD, descargas M4A/MP3, Google Home y actualización automática):\n${pageUrl}`;
     const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    window.open(waUrl, "_blank", "noopener");
+    window.open(waUrl, "_blank", "noopener,noreferrer");
   });
 
   document.getElementById("copy-sha-btn").addEventListener("click", async () => {
