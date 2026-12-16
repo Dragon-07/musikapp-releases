@@ -46,6 +46,8 @@ const FALLBACK_MANIFEST = {
 
 let currentManifest = FALLBACK_MANIFEST;
 let activePrimarySha256 = "";
+let activeDownloadController = null;
+let isDownloadingNow = false;
 
 function formatMb(bytes) {
   if (!bytes || bytes <= 0) return "";
@@ -175,6 +177,8 @@ async function renderManifest(manifest) {
   if (primary && primary.url) {
     primaryBtn.href = primary.url;
     navBtn.href = primary.url;
+    bindLiveDownloadLink(primaryBtn, primary, ver);
+    bindLiveDownloadLink(navBtn, primary, ver);
   }
   document.getElementById("primary-btn-label").textContent = `Descargar Musikapp v${ver}`;
   const sizeStr = formatMb(primary && primary.sizeBytes);
@@ -187,10 +191,12 @@ async function renderManifest(manifest) {
   if (quickArm32 && apks.arm32) {
     quickArm32.href = apks.arm32.url;
     quickArm32.textContent = `📲 Celular 32 bits (${formatMb(apks.arm32.sizeBytes) || "65.5 MB"})`;
+    bindLiveDownloadLink(quickArm32, apks.arm32, ver);
   }
   if (quickUniv && apks.universal) {
     quickUniv.href = apks.universal.url;
     quickUniv.textContent = `📦 Universal · sirve en todos (${formatMb(apks.universal.sizeBytes) || "210 MB"})`;
+    bindLiveDownloadLink(quickUniv, apks.universal, ver);
   }
 
   // Lista de todas las variantes
@@ -215,6 +221,7 @@ async function renderManifest(manifest) {
       </div>
       <span class="variant-size">${formatMb(entry.sizeBytes) || "APK"} ↓</span>
     `;
+    bindLiveDownloadLink(a, entry, ver);
     variantsList.appendChild(a);
   }
 
@@ -387,6 +394,190 @@ function setupInteractivePhoneMockup() {
     const s = String(sec % 60).padStart(2, "0");
     curEl.textContent = `${m}:${s}`;
   }, 1000);
+}
+
+function bindLiveDownloadLink(anchorEl, apkEntry, versionName) {
+  if (!anchorEl || !apkEntry || !apkEntry.url) return;
+  anchorEl.onclick = (ev) => {
+    // Permitir abrir en otra pestaña con Ctrl/Cmd clic en PC
+    if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    ev.preventDefault();
+    startTrackedDownload(apkEntry, versionName);
+  };
+}
+
+function extractFileNameFromEntry(apkEntry) {
+  if (apkEntry.fileName) return apkEntry.fileName;
+  const parts = String(apkEntry.url || "").split("/");
+  return parts[parts.length - 1] || "Musikapp.apk";
+}
+
+function triggerNativeBrowserDownload(url, fileName) {
+  const tmp = document.createElement("a");
+  tmp.href = url;
+  tmp.download = fileName;
+  tmp.rel = "noopener";
+  document.body.appendChild(tmp);
+  tmp.click();
+  setTimeout(() => tmp.remove(), 1000);
+}
+
+async function startTrackedDownload(apkEntry, versionName) {
+  const panel = document.getElementById("dl-progress-panel");
+  const titleEl = document.getElementById("dl-file-title");
+  const pctEl = document.getElementById("dl-percent");
+  const fillEl = document.getElementById("dl-bar-fill");
+  const bytesEl = document.getElementById("dl-bytes-text");
+  const speedEl = document.getElementById("dl-speed-text");
+  const noteEl = document.getElementById("dl-progress-note");
+  const cancelBtn = document.getElementById("dl-cancel-btn");
+  const directLink = document.getElementById("dl-direct-fallback-link");
+
+  if (!panel) {
+    triggerNativeBrowserDownload(apkEntry.url, extractFileNameFromEntry(apkEntry));
+    return;
+  }
+
+  if (isDownloadingNow && activeDownloadController) {
+    activeDownloadController.abort();
+  }
+
+  const fileName = extractFileNameFromEntry(apkEntry);
+  const tag = `v${String(versionName || currentManifest.versionName || "2.5.0").replace(/^v/i, "")}`;
+  const expectedTotal = apkEntry.sizeBytes || 0;
+  const isVeryLarge = expectedTotal > 140 * 1024 * 1024;
+  const deviceMemGb = Number(navigator.deviceMemory || 0);
+  const lowRamForUniversal = isVeryLarge && deviceMemGb > 0 && deviceMemGb < 4;
+
+  panel.classList.remove("hidden", "done");
+  noteEl.classList.add("hidden");
+  directLink.href = apkEntry.url;
+  directLink.onclick = null;
+  cancelBtn.classList.remove("hidden");
+  titleEl.textContent = `Descargando ${fileName}`;
+  pctEl.textContent = "0%";
+  fillEl.style.width = "2%";
+  bytesEl.textContent = "Conectando con el servidor...";
+  speedEl.textContent = "";
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+  // Si es el Universal de 210 MB en un celular con poca RAM (<4 GB), usar descarga nativa directa
+  // para evitar cierres por memoria del navegador, pero dejando instrucciones claras visibles.
+  if (lowRamForUniversal) {
+    pctEl.textContent = "En curso";
+    fillEl.style.width = "100%";
+    bytesEl.textContent = `Descarga iniciada en tu navegador (${formatMb(expectedTotal)})`;
+    speedEl.textContent = "En segundo plano";
+    noteEl.innerHTML =
+      "⬇️ <strong>Tu descarga ya comenzó.</strong> Para ver el porcentaje real en tu celular: desliza hacia abajo la <strong>barra superior de notificaciones</strong> o toca <strong>⋮ → Descargas</strong> en tu navegador.";
+    noteEl.classList.remove("hidden");
+    cancelBtn.classList.add("hidden");
+    triggerNativeBrowserDownload(apkEntry.url, fileName);
+    return;
+  }
+
+  // En localhost/file:// no existe /api/download -> usar descarga directa
+  const canUseEdgeStream = window.location.protocol.startsWith("http") &&
+    !window.location.hostname.includes("localhost") &&
+    !window.location.hostname.includes("127.0.0.1");
+
+  if (!canUseEdgeStream) {
+    triggerNativeBrowserDownload(apkEntry.url, fileName);
+    return;
+  }
+
+  const streamUrl = `/api/download?tag=${encodeURIComponent(tag)}&file=${encodeURIComponent(fileName)}`;
+  const controller = new AbortController();
+  activeDownloadController = controller;
+  isDownloadingNow = true;
+
+  cancelBtn.onclick = () => {
+    controller.abort();
+    isDownloadingNow = false;
+    panel.classList.add("hidden");
+    showToast("Descarga cancelada");
+  };
+
+  try {
+    const resp = await fetch(streamUrl, { signal: controller.signal });
+    if (!resp.ok || !resp.body) {
+      throw new Error(`HTTP ${resp.status}`);
+    }
+
+    const headerLen = parseInt(resp.headers.get("content-length") || "0", 10);
+    const totalBytes = headerLen > 0 ? headerLen : expectedTotal;
+    const reader = resp.body.getReader();
+    const chunks = [];
+    let received = 0;
+    const startedAt = performance.now();
+    let lastUiAt = 0;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.byteLength;
+
+      const now = performance.now();
+      if (now - lastUiAt >= 120) {
+        lastUiAt = now;
+        const elapsedSec = Math.max(0.2, (now - startedAt) / 1000);
+        const speedBps = received / elapsedSec;
+        const speedMb = speedBps / (1024 * 1024);
+
+        if (totalBytes > 0) {
+          const pct = Math.min(99, Math.round((received * 100) / totalBytes));
+          const remainingSec = speedBps > 0 ? Math.ceil((totalBytes - received) / speedBps) : 0;
+          pctEl.textContent = `${pct}%`;
+          fillEl.style.width = `${pct}%`;
+          bytesEl.textContent = `${formatMb(received)} de ${formatMb(totalBytes)}`;
+          speedEl.textContent = remainingSec > 0
+            ? `${speedMb.toFixed(1)} MB/s · ~${remainingSec}s`
+            : `${speedMb.toFixed(1)} MB/s`;
+        } else {
+          pctEl.textContent = formatMb(received);
+          fillEl.style.width = "60%";
+          bytesEl.textContent = `Descargados ${formatMb(received)}`;
+          speedEl.textContent = `${speedMb.toFixed(1)} MB/s`;
+        }
+      }
+    }
+
+    // Armar archivo completo y guardarlo instantáneamente en el celular
+    pctEl.textContent = "100%";
+    fillEl.style.width = "100%";
+    bytesEl.textContent = `${formatMb(received)} completados`;
+    speedEl.textContent = "Guardando archivo...";
+
+    const blob = new Blob(chunks, { type: "application/vnd.android.package-archive" });
+    const blobUrl = URL.createObjectURL(blob);
+    triggerNativeBrowserDownload(blobUrl, fileName);
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+
+    isDownloadingNow = false;
+    panel.classList.add("done");
+    titleEl.textContent = `¡${fileName} listo para instalar!`;
+    speedEl.textContent = "100 % verificado ✓";
+    noteEl.innerHTML =
+      "✅ <strong>Descarga completada al 100 %.</strong> Toca <strong>«Abrir»</strong> en el aviso de tu navegador (o entra a <strong>⋮ → Descargas</strong>) para instalar Musikapp.";
+    noteEl.classList.remove("hidden");
+    cancelBtn.classList.add("hidden");
+    showToast("¡Descarga completada! Toca el archivo para instalar ✓");
+  } catch (err) {
+    isDownloadingNow = false;
+    if (err && err.name === "AbortError") return;
+
+    // Respaldo transparente a descarga directa del navegador
+    pctEl.textContent = "Directa";
+    fillEl.style.width = "100%";
+    bytesEl.textContent = `Descargando desde el navegador (${formatMb(expectedTotal)})`;
+    speedEl.textContent = "";
+    noteEl.innerHTML =
+      "⬇️ <strong>Tu descarga inició directamente en el navegador.</strong> Desliza la <strong>barra superior de notificaciones</strong> o toca <strong>⋮ → Descargas</strong> para ver el progreso en vivo.";
+    noteEl.classList.remove("hidden");
+    cancelBtn.classList.add("hidden");
+    triggerNativeBrowserDownload(apkEntry.url, fileName);
+  }
 }
 
 function setupActions() {

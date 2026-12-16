@@ -102,6 +102,29 @@
               <strong>Estás en iPhone/iPad:</strong> Musikapp es una app para dispositivos <strong>Android</strong>. Puedes guardar o compartir este enlace a un celular Android.
             </div>
 
+            <!-- Panel de progreso REAL en vivo dentro de la página (siempre visible, no desaparece!) -->
+            <div class="dl-progress-panel hidden" id="dl-progress-panel" aria-live="polite">
+              <div class="dl-progress-top">
+                <div class="dl-progress-title-wrap">
+                  <span class="dl-spinner" id="dl-spinner"></span>
+                  <strong id="dl-file-title">Descargando Musikapp...</strong>
+                </div>
+                <span class="dl-percent" id="dl-percent">0%</span>
+              </div>
+              <div class="dl-bar-track">
+                <div class="dl-bar-fill" id="dl-bar-fill"></div>
+              </div>
+              <div class="dl-progress-stats">
+                <span id="dl-bytes-text">Conectando...</span>
+                <span id="dl-speed-text"></span>
+              </div>
+              <div class="dl-progress-note hidden" id="dl-progress-note"></div>
+              <div class="dl-progress-actions">
+                <button type="button" class="dl-btn-cancel" id="dl-cancel-btn">Cancelar</button>
+                <a href="#" class="dl-btn-direct" id="dl-direct-fallback-link">Descarga directa del navegador ↗</a>
+              </div>
+            </div>
+
             <!-- Ayuda rápida si Android dice "No se instaló la app" (celulares 32 bits / Samsung) -->
             <div class="compat-fallback-bar" id="compat-fallback-bar">
               <span class="compat-label">¿Te dijo «No se instaló la app»? Prueba con:</span>
