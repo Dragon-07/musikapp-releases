@@ -1,11 +1,11 @@
 {
-    "versionCode":  28,
-    "versionName":  "2.6.1",
-    "releaseDate":  "2026-12-18",
+    "versionCode":  29,
+    "versionName":  "2.6.2",
+    "releaseDate":  "2026-12-19",
     "mandatory":  false,
     "minSupportedVersionCode":  0,
     "websiteUrl":  "https://musikapp-releases.vercel.app",
-    "releaseUrl":  "https://github.com/Dragon-07/musikapp-releases/releases/tag/v2.6.1",
+    "releaseUrl":  "https://github.com/Dragon-07/musikapp-releases/releases/tag/v2.6.2",
     "changelog":  [
                       "Actualización del sistema con mejoras generales de estabilidad y rendimiento."
                   ],
@@ -13,34 +13,34 @@
                  "arm64":  {
                                "label":  "Celulares Android modernos (64 bits)",
                                "hint":  "Recomendado · POCO, Xiaomi, Samsung, Motorola, Pixel",
-                               "fileName":  "Musikapp-v2.6.1-arm64.apk",
-                               "url":  "https://github.com/Dragon-07/musikapp-releases/releases/download/v2.6.1/Musikapp-v2.6.1-arm64.apk",
-                               "sizeBytes":  75471391,
-                               "sha256":  "7f3b5418056089e3a4f4f6320dc08d702ea4cb579c19bb55a941c7dd629c4ba0"
+                               "fileName":  "Musikapp-v2.6.2-arm64.apk",
+                               "url":  "https://github.com/Dragon-07/musikapp-releases/releases/download/v2.6.2/Musikapp-v2.6.2-arm64.apk",
+                               "sizeBytes":  75478725,
+                               "sha256":  "3517c9de0d4a6919250dda500ae95a4b1daae97b090559d3d5cd973d26dce1f6"
                            },
                  "arm32":  {
                                "label":  "Celulares Android antiguos (32 bits)",
                                "hint":  "Equipos Android 8+ de 32 bits o gama básica",
-                               "fileName":  "Musikapp-v2.6.1-arm32.apk",
-                               "url":  "https://github.com/Dragon-07/musikapp-releases/releases/download/v2.6.1/Musikapp-v2.6.1-arm32.apk",
-                               "sizeBytes":  68817669,
-                               "sha256":  "cf0b33d27142e0d98e69f3a6b5752062e9adc5ba439d34634ab2ab1d78735c52"
+                               "fileName":  "Musikapp-v2.6.2-arm32.apk",
+                               "url":  "https://github.com/Dragon-07/musikapp-releases/releases/download/v2.6.2/Musikapp-v2.6.2-arm32.apk",
+                               "sizeBytes":  68825013,
+                               "sha256":  "fdef974ecbe23a492ca5311950a7e9de140425dda41c29acbf33dbdce8713ca9"
                            },
                  "universal":  {
                                    "label":  "Instalador Universal (cualquier Android)",
                                    "hint":  "Incluye 64 bits + 32 bits + PC en un solo APK",
-                                   "fileName":  "Musikapp-v2.6.1-universal.apk",
-                                   "url":  "https://github.com/Dragon-07/musikapp-releases/releases/download/v2.6.1/Musikapp-v2.6.1-universal.apk",
-                                   "sizeBytes":  220865312,
-                                   "sha256":  "437966f0452e54940458064f9c8c6ba5c5186e7d1f78e9901f08c550e5c92998"
+                                   "fileName":  "Musikapp-v2.6.2-universal.apk",
+                                   "url":  "https://github.com/Dragon-07/musikapp-releases/releases/download/v2.6.2/Musikapp-v2.6.2-universal.apk",
+                                   "sizeBytes":  220872640,
+                                   "sha256":  "8e57cc6ecbd957ab14b094f006c9f83ffe4acefaabef760decbbc13f34e917b6"
                                },
                  "x86_64":  {
                                 "label":  "Emulador de PC (MEmu, BlueStacks, LDPlayer)",
                                 "hint":  "Arquitectura x86_64 para PC Windows o tablets Intel",
-                                "fileName":  "Musikapp-v2.6.1-x86_64.apk",
-                                "url":  "https://github.com/Dragon-07/musikapp-releases/releases/download/v2.6.1/Musikapp-v2.6.1-x86_64.apk",
-                                "sizeBytes":  78463082,
-                                "sha256":  "fe25e8b09b4f794265870691ba00e926a79cddd8b0e2ab41f2fb256d87056d7e"
+                                "fileName":  "Musikapp-v2.6.2-x86_64.apk",
+                                "url":  "https://github.com/Dragon-07/musikapp-releases/releases/download/v2.6.2/Musikapp-v2.6.2-x86_64.apk",
+                                "sizeBytes":  78470417,
+                                "sha256":  "d9a6b197f68a84e529cab576b2098d242e192bc89c022a9c094082829b427b28"
                             }
              }
 }
