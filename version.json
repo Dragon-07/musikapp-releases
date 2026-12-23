@@ -4,7 +4,7 @@
     "releaseDate":  "2026-12-19",
     "mandatory":  false,
     "minSupportedVersionCode":  0,
-    "websiteUrl":  "https://musikapp-releases.vercel.app",
+    "websiteUrl":  "https://musikapp07.vercel.app",
     "releaseUrl":  "https://github.com/Dragon-07/musikapp-releases/releases/tag/v2.6.2",
     "changelog":  [
                       "Actualización del sistema con mejoras generales de estabilidad y rendimiento."

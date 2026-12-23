@@ -4,7 +4,11 @@ export const config = {
 };
 
 const REPO = "Dragon-07/musikapp-releases";
-const ALLOWED_ORIGIN = "https://musikapp-releases.vercel.app";
+const PRIMARY_ORIGIN = "https://musikapp07.vercel.app";
+const ALLOWED_ORIGINS = new Set([
+  "https://musikapp07.vercel.app",
+  "https://musikapp-releases.vercel.app"
+]);
 const ALLOWED_TAG = /^v\d+\.\d+\.\d+$/;
 const ALLOWED_FILE = /^Musikapp-v\d+\.\d+\.\d+-(arm64|arm32|universal|x86_64)\.apk$/;
 
@@ -13,10 +17,11 @@ export default async function handler(request) {
   const origin = request.headers.get("origin") || "";
   const secFetchSite = (request.headers.get("sec-fetch-site") || "").toLowerCase();
 
-  // Protección anti-leeching / hotlinking: solo permitir peticiones desde nuestro propio portal oficial
-  if (origin && origin !== ALLOWED_ORIGIN) {
+  // Protección anti-leeching / hotlinking: solo permitir peticiones desde nuestros portales oficiales
+  if (origin && !ALLOWED_ORIGINS.has(origin)) {
     return new Response("Origen no autorizado", { status: 403 });
   }
+  const allowedOriginHeader = origin && ALLOWED_ORIGINS.has(origin) ? origin : PRIMARY_ORIGIN;
   if (secFetchSite === "cross-site") {
     return new Response("Acceso directo externo no permitido", { status: 403 });
   }
@@ -25,7 +30,7 @@ export default async function handler(request) {
     return new Response(null, {
       status: 204,
       headers: {
-        "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+        "Access-Control-Allow-Origin": allowedOriginHeader,
         "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type",
         "Vary": "Origin"
@@ -69,7 +74,7 @@ export default async function handler(request) {
   headers.set("Content-Disposition", `attachment; filename="${file}"`);
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "no-referrer");
-  headers.set("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
+  headers.set("Access-Control-Allow-Origin", allowedOriginHeader);
   headers.set("Access-Control-Expose-Headers", "Content-Length, Content-Disposition");
   headers.set("Vary", "Origin");
   headers.set("Cache-Control", "public, max-age=3600");
