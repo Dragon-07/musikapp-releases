@@ -1,33 +1,33 @@
 const VERSION_JSON_URL = "./version.json";
 
 const FALLBACK_MANIFEST = {
-  versionCode: 29,
-  versionName: "2.6.2",
-  releaseDate: "2026-12-19",
+  versionCode: 30,
+  versionName: "2.6.3",
+  releaseDate: "2026-12-23",
   apks: {
     arm64: {
       label: "Celulares Android modernos (64 bits)",
       hint: "Recomendado · POCO, Xiaomi, Samsung, Motorola, Pixel",
-      fileName: "Musikapp-v2.6.2-arm64.apk",
-      sizeBytes: 75471391
+      fileName: "Musikapp-v2.6.3-arm64.apk",
+      sizeBytes: 75498458
     },
     arm32: {
       label: "Celulares Android antiguos (32 bits)",
       hint: "Equipos Android 8+ de gama básica o antiguos",
-      fileName: "Musikapp-v2.6.2-arm32.apk",
-      sizeBytes: 68810000
+      fileName: "Musikapp-v2.6.3-arm32.apk",
+      sizeBytes: 68844752
     },
     universal: {
       label: "Instalador Universal (cualquier Android)",
       hint: "Incluye 64 bits + 32 bits + PC en un solo APK",
-      fileName: "Musikapp-v2.6.2-universal.apk",
-      sizeBytes: 220850000
+      fileName: "Musikapp-v2.6.3-universal.apk",
+      sizeBytes: 220892377
     },
     x86_64: {
       label: "Emulador de PC (MEmu, BlueStacks, LDPlayer)",
       hint: "Arquitectura x86_64 para Windows / tablets Intel",
-      fileName: "Musikapp-v2.6.2-x86_64.apk",
-      sizeBytes: 78450000
+      fileName: "Musikapp-v2.6.3-x86_64.apk",
+      sizeBytes: 78490149
     }
   }
 };
